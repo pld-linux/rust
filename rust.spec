@@ -22,9 +22,9 @@
 # To bootstrap from scratch, set the channel and date from src/stage0
 # e.g. 1.10.0 wants rustc: 1.9.0-2016-05-24
 # or nightly wants some beta-YYYY-MM-DD
-%define		bootstrap_rust	1.97.1
+%define		bootstrap_rust	1.99.0
 %define		bootstrap_cargo	%{bootstrap_rust}
-%define		bootstrap_date	2026-07-16
+%define		bootstrap_date	2026-10-01
 
 %ifarch x32
 %define		with_cross	1
@@ -45,23 +45,23 @@
 Summary:	The Rust Programming Language
 Summary(pl.UTF-8):	Język programowania Rust
 Name:		rust
-Version:	1.98.1
-Release:	2
+Version:	1.100.1
+Release:	1
 # Licenses: (rust itself) and (bundled libraries)
 License:	(Apache v2.0 or MIT) and (BSD and ISC and MIT)
 Group:		Development/Languages
 Source0:	https://static.rust-lang.org/dist/%{rustc_package}.tar.xz
-# Source0-md5:	482f80584e838c0e20b0614673373048
+# Source0-md5:	885864d8e10d0b29f91470f5c585c20d
 Source1:	https://static.rust-lang.org/dist/%{bootstrap_date}/rust-%{bootstrap_rust}-x86_64-unknown-linux-gnu.tar.xz
-# Source1-md5:	1289417237023f07a73a892247723b0a
+# Source1-md5:	3465a66a03f4942d7b2ab547337e84fd
 Source2:	https://static.rust-lang.org/dist/%{bootstrap_date}/rust-%{bootstrap_rust}-i686-unknown-linux-gnu.tar.xz
-# Source2-md5:	155c9af1740dd8e9c24c44da5711545f
+# Source2-md5:	4b4d75505222c2a08c4e02f52a08ab38
 Source3:	https://static.rust-lang.org/dist/%{bootstrap_date}/rust-%{bootstrap_rust}-aarch64-unknown-linux-gnu.tar.xz
-# Source3-md5:	9ac04afd91f4bd9dade60fe9547c7a2d
+# Source3-md5:	5285250632c6daff9a9d039dc0b40d5e
 Source4:	https://static.rust-lang.org/dist/%{bootstrap_date}/rust-%{bootstrap_rust}-arm-unknown-linux-gnueabihf.tar.xz
-# Source4-md5:	f6bdc4f0dfb53798b472a14fbf60eb80
+# Source4-md5:	ae24826255c7310c195beddc1f84ee35
 Source5:	https://static.rust-lang.org/dist/%{bootstrap_date}/rust-%{bootstrap_rust}-armv7-unknown-linux-gnueabihf.tar.xz
-# Source5-md5:	1ac8f50f460e6b510a93a8f1596a250a
+# Source5-md5:	833a06f4b5def0e78191c60534b08d86
 URL:		https://www.rust-lang.org/
 # for src/compiler-rt
 BuildRequires:	cmake >= 3.4.3
@@ -447,6 +447,9 @@ grep -lr '#!.*env bash' \
 	compiler/rustc_codegen_cranelift/scripts \
 	| xargs %{__sed} -i -e '1 s,#!.*env bash.*,#!/bin/bash,'
 
+%{__sed} -i -e '1 s,#!.*env python3,#!%{__python3},' \
+	library/vendor/libc-*/etc/libc-util.py
+
 %build
 export CC="%{__cc}"
 export CXX="%{__cxx}"
@@ -472,7 +475,7 @@ export PKG_CONFIG_PATH=/usr/lib64/pkgconfig:/usr/share/pkgconfig
 	--disable-option-checking \
 	--disable-rpath \
 	--enable-extended \
-	--tools=cargo,clippy,llvm-bitcode-linker,rust-analyzer,%{?with_rustc_dev:rustc-dev,}rustdoc,rustfmt,src,wasm-component-ld \
+	--tools=cargo,clippy,llvm-bitcode-linker,rust-analyzer,%{?with_rustc_dev:rustc-dev,}rustdoc,rustfmt,rust-src,wasm-component-ld \
 	--enable-llvm-link-shared \
 	--enable-vendor \
 	--local-rust-root=%{local_rust_root} \
